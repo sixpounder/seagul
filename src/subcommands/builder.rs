@@ -6,13 +6,14 @@ use seagul_core::{decoder::ImageDecoder, encoder::ImageEncoder, prelude::ImageRu
 pub fn subcommand_channels(subcommand: &clap::ArgMatches) -> (Box<dyn Read>, Box<dyn Write>) {
     let input_reader = match subcommand.value_of("INPUT") {
         Some(arg) => Box::new(
-            std::fs::File::open(arg).expect(format!("Could not open file at {}", arg).as_str()),
+            std::fs::File::open(arg).unwrap_or_else(|_| panic!("Could not open file at {}", arg)),
         ) as Box<dyn std::io::Read>,
         None => Box::new(std::io::stdin()),
     };
     let out_writer = match subcommand.value_of("OUTPUT") {
         Some(arg) => Box::new(
-            std::fs::File::create(arg).expect(format!("Could not create file at {}", arg).as_str()),
+            std::fs::File::create(arg)
+                .unwrap_or_else(|_| panic!("Could not create file at {}", arg)),
         ) as Box<dyn std::io::Write>,
         None => Box::new(std::io::stdout()),
     };
@@ -57,7 +58,11 @@ where
     }
 
     if let Some(offset) = args.value_of("offset") {
-        obj.set_offset(offset.parse().expect("'offset' option value should be numeric"));
+        obj.set_offset(
+            offset
+                .parse()
+                .expect("'offset' option value should be numeric"),
+        );
     }
 
     if let Some(channel) = args.value_of("channel") {
@@ -68,9 +73,7 @@ where
         obj.set_step_by_n_pixels(jump.parse().expect("'jump' option value should be numeric"));
     }
 
-    if let Some(_) = args.value_of("spread") {
-        obj.set_spread(true);
-    }
+    obj.set_spread(args.value_of("spread").is_some());
 
     if let Some(padding) = args.value_of("padding") {
         obj.set_padding(padding);

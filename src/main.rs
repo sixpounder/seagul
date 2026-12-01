@@ -3,14 +3,14 @@ mod subcommands;
 
 use colored::Colorize;
 use prelude::VERBOSE;
-use std::{fmt::Display, panic::PanicInfo, process};
+use std::{fmt::Display, panic::PanicHookInfo, process};
 
-const VERSION_STR: &'static str = "1.0";
-const ENCODE_COMMAND: &'static str = "encode";
-const DECODE_COMMAND: &'static str = "decode";
+const VERSION_STR: &str = "1.0";
+const ENCODE_COMMAND: &str = "encode";
+const DECODE_COMMAND: &str = "decode";
 
 fn main() {
-    std::panic::set_hook(Box::new(|info: &PanicInfo| {
+    std::panic::set_hook(Box::new(|info: &PanicHookInfo| {
         let message = match info.payload().downcast_ref::<&'static str>() {
             Some(s) => *s,
             None => match info.payload().downcast_ref::<String>() {
@@ -47,6 +47,7 @@ fn main() {
                     clap::Arg::with_name("lsb")
                         .short("l")
                         .long("lsb")
+                        .value_name("LSB_C")
                         .help("Number of least significant bits to use on each pixel"),
                 )
                 .arg(
